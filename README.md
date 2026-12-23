@@ -15,8 +15,6 @@ Subjector
 └─ 기록          Slack  하루 요약과 프로젝트 누적 정리
 ```
 
-IDEA CRUISE는 별도 제품이 아니라 Subjector의 기능입니다.
-
 ## 사용 흐름
 
 1. 회의 중 **IDEA CRUISE**에서 확정한 기준은 고정하고, 정하지 못한 주제는 초안으로 남깁니다.
@@ -32,7 +30,7 @@ IDEA CRUISE는 별도 제품이 아니라 Subjector의 기능입니다.
 
 Slack 그림은 안내용 가상 화면입니다. 메시지 형식은 실제 봇 코드로 만들었고, 사람과 내용은 예시입니다.
 
-전체 10개 화면은 [`docs/screens`](docs/screens)에 있습니다. 저장소를 내려받아 `docs/screens/index.html`을 열면 설명과 함께 볼 수 있습니다. 화면 코드가 바뀌면 `node docs/screens/build.mjs`로 HTML을 다시 만듭니다. `images`의 그림은 따로 다시 캡처해야 합니다.
+전체 10개 화면은 [`docs/screens`](docs/screens)에 있습니다. 저장소를 내려받아 `docs/screens/index.html`을 열면 설명과 함께 볼 수 있습니다.
 
 ## 폴더
 
@@ -44,7 +42,7 @@ Slack 그림은 안내용 가상 화면입니다. 메시지 형식은 실제 봇
 | `supabase` | DB 표 구조 |
 | `docs/screens` | 화면 안내 |
 | `docs/setup` | Slack, Supabase, Render 설정 방법 |
-| `prototypes/idea-cruise` | Subjector와 따로 실행할 수 있는 IDEA CRUISE 시제품의 최종본 |
+| `prototypes/idea-cruise` | 설정 없이 실행해 볼 수 있는 IDEA CRUISE 시제품 |
 
 사용법: [Subjector](subjector%20사용법.md) · [IDEA CRUISE](idea%20cruise%20사용법.md)
 
