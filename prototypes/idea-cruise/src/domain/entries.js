@@ -19,7 +19,13 @@ export function createEntry({
   kind = 'raw',
   cards = [],
   parentId = null,
-  fixed = false
+  fixed = false,
+  summary = null,
+  context = null,
+  fixedItems = [],
+  openItems = [],
+  scope = null,
+  position = null
 }) {
   entryCounter += 1;
   const timestamp = nowIso();
@@ -29,6 +35,12 @@ export function createEntry({
     id: id ?? `entry_${entryCounter}`,
     title: String(title ?? inferTitle(normalizedText)).trim(),
     text: normalizedText,
+    summary: String(summary ?? normalizedText).trim(),
+    context: String(context ?? normalizedText).trim(),
+    fixedItems: Array.isArray(fixedItems) ? fixedItems : [],
+    openItems: Array.isArray(openItems) ? openItems : [],
+    scope: String(scope ?? '').trim(),
+    position,
     parentId,
     fixed,
     mode,
@@ -67,7 +79,17 @@ export function applyCardToEntry({ entry, cardId, improvedText }) {
   };
 }
 
-export function updateEntry({ entry, title, text }) {
+export function updateEntry({
+  entry,
+  title,
+  text,
+  summary = entry.summary,
+  context = entry.context,
+  fixedItems = entry.fixedItems,
+  openItems = entry.openItems,
+  scope = entry.scope,
+  parentId = entry.parentId
+}) {
   if (entry.fixed) {
     return entry;
   }
@@ -76,6 +98,12 @@ export function updateEntry({ entry, title, text }) {
     ...entry,
     title: String(title ?? entry.title).trim(),
     text: String(text ?? entry.text).trim(),
+    summary: String(summary ?? entry.summary ?? text ?? entry.text).trim(),
+    context: String(context ?? entry.context ?? text ?? entry.text).trim(),
+    fixedItems: Array.isArray(fixedItems) ? fixedItems : entry.fixedItems ?? [],
+    openItems: Array.isArray(openItems) ? openItems : entry.openItems ?? [],
+    scope: String(scope ?? entry.scope ?? '').trim(),
+    parentId: parentId ?? null,
     version: Number(entry.version ?? 1) + 1,
     updatedAt: nowIso()
   };

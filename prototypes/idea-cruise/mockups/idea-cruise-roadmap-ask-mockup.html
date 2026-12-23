@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IDEA CRUISE Roadmap Ask Mockup</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef3f5;
+      --surface: #ffffff;
+      --panel: #f7fafb;
+      --line: #d2dde3;
+      --text: #172833;
+      --muted: #657985;
+      --teal: #08796f;
+      --blue: #2d61b8;
+      --amber: #9b6415;
+      --red: #b3404a;
+      --violet: #6754b8;
+      --shadow: 0 14px 30px rgba(23, 40, 51, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 4px; font-size: 22px; line-height: 1.2; }
+    h2 { margin-bottom: 6px; font-size: 15px; }
+    h3 { margin-bottom: 8px; font-size: 14px; line-height: 1.35; }
+    p { color: var(--muted); font-size: 13px; line-height: 1.48; }
+    button, input, textarea, select { font: inherit; }
+    button {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 8px 10px;
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary { border-color: var(--teal); background: var(--teal); color: #fff; }
+    button.subtle { background: var(--panel); }
+    button.danger { border-color: #efbdc2; background: #fff8f8; color: var(--red); }
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 9px 10px;
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    textarea { min-height: 86px; resize: vertical; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+    header p { margin-bottom: 0; }
+    .status-row, .actions, .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .status-row { justify-content: flex-end; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 8px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .chip.teal { border-color: #a6d9d1; background: #e8f7f3; color: var(--teal); }
+    .chip.blue { border-color: #b7c9f6; background: #edf3ff; color: var(--blue); }
+    .chip.red { border-color: #efbdc2; background: #fff0f1; color: var(--red); }
+    .chip.amber { border-color: #efca8a; background: #fff4df; color: var(--amber); }
+
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(700px, 2fr) minmax(360px, 1fr);
+      gap: 16px;
+      padding: 18px 22px;
+    }
+    .panel {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .roadmap-panel {
+      height: 760px;
+    }
+    .ask-panel {
+      height: 430px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    .task-panel {
+      height: 314px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .panel-head p { margin-bottom: 0; }
+
+    .roadmap-toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfdfe;
+    }
+    .zoom-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .source-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .reflect-rule {
+      grid-column: 1 / -1;
+      display: grid;
+      gap: 6px;
+      border: 1px solid #a6d9d1;
+      border-radius: 8px;
+      padding: 9px 10px;
+      background: #eefaf7;
+      color: var(--teal);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .roadmap-area {
+      position: relative;
+      height: 610px;
+      overflow: auto;
+      cursor: grab;
+      background:
+        linear-gradient(#dde7ec 1px, transparent 1px),
+        linear-gradient(90deg, #dde7ec 1px, transparent 1px);
+      background-size: 34px 34px;
+    }
+    .roadmap-area.dragging {
+      cursor: grabbing;
+      user-select: none;
+    }
+    .roadmap-canvas {
+      position: relative;
+      width: 1040px;
+      height: 710px;
+      transform-origin: 0 0;
+    }
+    .roadmap-canvas.detail-focus .root-line {
+      opacity: 0.2;
+      filter: blur(1.6px);
+    }
+    .roadmap-canvas.detail-focus .topic:not(.focused-detail),
+    .roadmap-canvas.detail-focus .layer-two:not(.focused-detail) {
+      opacity: 0.28;
+      filter: blur(2px) grayscale(0.2);
+    }
+    .roadmap-canvas.detail-focus .topic.focused-detail {
+      z-index: 20;
+      width: 300px;
+      min-height: 230px;
+      box-shadow: 0 26px 52px rgba(23, 40, 51, 0.24);
+    }
+    svg.lines {
+      position: absolute;
+      inset: 0;
+      width: 1040px;
+      height: 710px;
+      pointer-events: none;
+    }
+    .root-line {
+      fill: none;
+      stroke: #9fb5c0;
+      stroke-width: 3;
+      stroke-linecap: round;
+    }
+    .topic {
+      position: absolute;
+      width: 222px;
+      min-height: 150px;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--teal);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.97);
+      box-shadow: 0 12px 24px rgba(23, 40, 51, 0.12);
+      padding: 12px;
+    }
+    .topic h3 { padding-right: 54px; }
+    .topic small {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .topic p {
+      display: -webkit-box;
+      min-height: 54px;
+      overflow: hidden;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      margin-bottom: 10px;
+    }
+    .topic .detail-text {
+      display: block;
+      min-height: auto;
+      overflow: visible;
+      -webkit-line-clamp: unset;
+      -webkit-box-orient: initial;
+    }
+    .topic .detail-text[hidden] { display: none; }
+    .topic .actions { margin-top: 8px; }
+    .topic button { padding: 6px 8px; }
+    .move-handle {
+      cursor: grab;
+    }
+    .topic.moving {
+      z-index: 30;
+      opacity: 0.92;
+      outline: 3px solid rgba(45, 97, 184, 0.18);
+    }
+    .topic.moving .move-handle {
+      cursor: grabbing;
+    }
+    .detect {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border-color: #efca8a;
+      background: #fff4df;
+      color: var(--amber);
+    }
+    .team-opinion {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border-color: #a6d9d1;
+      background: #e8f7f3;
+      color: var(--teal);
+    }
+    .topic.has-detect .team-opinion { top: 44px; }
+    .topic.has-team h3 { padding-right: 86px; }
+    .topic .reflection-note {
+      display: block;
+      min-height: auto;
+      overflow: visible;
+      -webkit-line-clamp: unset;
+      -webkit-box-orient: initial;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .topic.active {
+      outline: 3px solid rgba(8, 121, 111, 0.18);
+      box-shadow: 0 20px 38px rgba(8, 121, 111, 0.2);
+    }
+    .topic.root { left: 54px; top: 58px; }
+    .topic.mic-env { left: 365px; top: 44px; }
+    .topic.voice { left: 365px; top: 248px; border-left-color: var(--blue); }
+    .topic.data { left: 675px; top: 94px; }
+    .topic.test { left: 675px; top: 330px; border-left-color: var(--violet); }
+
+    .layer-two {
+      position: absolute;
+      left: 360px;
+      top: 430px;
+      width: 430px;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--amber);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 18px 34px rgba(23, 40, 51, 0.18);
+      padding: 13px;
+    }
+    .layer-two .notice {
+      position: relative;
+      border: 1px solid #efca8a;
+      border-radius: 7px;
+      background: #fff9ec;
+      padding: 10px;
+      color: var(--amber);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .layer-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .detail-text[hidden] { display: none; }
+    .reflection-note {
+      border-left: 3px solid var(--teal);
+      padding-left: 8px;
+      color: var(--text);
+    }
+    .layer-two textarea { min-height: 72px; }
+
+    .right-stack {
+      display: grid;
+      gap: 16px;
+    }
+    .ask-body {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: 12px;
+      padding: 14px;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .question-log {
+      display: grid;
+      gap: 12px;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .message {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+    .message.ai { border-left: 4px solid var(--teal); }
+    .message.question { border-left: 4px solid var(--blue); }
+    .message h3 {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .message p { margin-bottom: 0; }
+    .ask-input {
+      display: grid;
+      gap: 8px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+    .task-zone {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+    }
+    .meeting-flow {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .flow-step {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+    .flow-step.active {
+      border-color: #efca8a;
+      background: #fff9ec;
+    }
+    .flow-step strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+    .task-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    dialog {
+      width: min(520px, calc(100% - 32px));
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 24px 48px rgba(23, 40, 51, 0.22);
+    }
+    dialog::backdrop { background: rgba(23, 40, 51, 0.22); }
+    .dialog-body { display: grid; gap: 10px; }
+
+    @media (max-width: 1050px) {
+      .shell { grid-template-columns: 1fr; }
+      .roadmap-area { min-height: 540px; }
+    }
+    @media (max-width: 720px) {
+      header, .panel-head, .roadmap-toolbar { grid-template-columns: 1fr; flex-direction: column; }
+      .shell { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>IDEA CRUISE</h1>
+      <p>팀원 3명이 같이 수정하는 회의 로드맵. 핀 없이 접근하고, 질문과 답변은 모두에게 보입니다.</p>
+    </div>
+    <div class="status-row">
+      <span class="chip teal">공용 편집</span>
+      <span class="chip blue">GitHub + 회의-결과록 + task 참고</span>
+      <span class="chip amber">감지 예민도 기본</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="panel roadmap-panel">
+      <div class="panel-head">
+        <div>
+          <h2>로드맵</h2>
+          <p>1층에서 직접 topic을 고치고, 감지된 항목은 오른쪽 위 표시를 눌러 2층에서 확인만 합니다.</p>
+        </div>
+        <div class="actions">
+          <button class="subtle" id="add-topic">Topic 추가</button>
+          <button class="primary" id="reflect">로드맵 반영</button>
+        </div>
+      </div>
+
+      <div class="roadmap-toolbar">
+        <div class="source-strip">
+          <span class="chip">회의-결과록 새 자료 4개</span>
+          <span class="chip">GitHub 코드/문서 18개 참고</span>
+          <span class="chip">현재 task 진행상황 참고용</span>
+        </div>
+        <div class="zoom-controls">
+          <button class="subtle" id="zoom-out">축소</button>
+          <span class="chip teal" id="zoom-label">100%</span>
+          <button class="subtle" id="zoom-in">확대</button>
+          <button class="subtle" id="zoom-reset">맞춤</button>
+          <span class="chip teal" id="reflect-state">마지막 반영: 오늘 21:40</span>
+        </div>
+        <div class="reflect-rule">
+          <strong>로드맵 반영 원칙</strong>
+          <span>기존 구조와 카드 위치는 웬만하면 유지합니다. 새 자료는 덮어쓰기보다 감지/팀원 의견/반영 요약으로 얹고, 큰 구조 변경은 사용자가 1층에서 직접 확정합니다.</span>
+        </div>
+      </div>
+
+      <div class="roadmap-area">
+        <div class="roadmap-canvas">
+          <svg class="lines" aria-hidden="true">
+            <path class="root-line" d="M276 130 C320 130 320 116 365 116"></path>
+            <path class="root-line" d="M276 130 C320 130 320 320 365 320"></path>
+            <path class="root-line" d="M587 116 C630 116 630 166 675 166"></path>
+            <path class="root-line" d="M587 320 C630 320 630 402 675 402"></path>
+          </svg>
+
+          <article class="topic root active" data-topic="root" data-detail-card>
+            <small>Project Topic</small>
+            <h3>전술 헤드셋 핵심 로드맵</h3>
+            <p>회의 전에는 기존 로드맵을 기준으로 얘기하고, 회의 후에는 자료를 반영해 방향과 애매함만 갱신합니다.</p>
+            <p class="detail-text" hidden>자세히: 1층 로드맵은 회의 중 팀원이 직접 수정하는 기준판입니다. AI가 자동으로 모든 내용을 덮어쓰지 않고, 회의 후 로드맵 반영 시 GitHub/회의록/task 진행상황을 참고해 필요한 감지만 붙입니다.</p>
+            <div class="chip-row">
+              <span class="chip teal">기준</span>
+              <span class="chip">팀 공용</span>
+            </div>
+            <div class="actions">
+              <button class="subtle move-handle" type="button">이동</button>
+              <button class="subtle detail-toggle" type="button">자세히</button>
+              <button class="subtle edit-topic">수정</button>
+            </div>
+          </article>
+
+          <article class="topic mic-env has-detect has-team" data-topic="mic-env" data-detail-card>
+            <button class="chip detect" data-detect="conflict">감지 2</button>
+            <span class="chip team-opinion">팀원 의견</span>
+            <small>Topic</small>
+            <h3>마이크: 환경음 차단</h3>
+            <p>폭음/충격음 중심으로 좁히되, 회의록의 공사장 일반 소음 범위와 충돌하는지 확인합니다.</p>
+            <p class="reflection-note">반영됨: 팀원이 제안한 공사장 일반 소음 범위를 감지 카드로 연결하고, 기존 폭음/충격음 기준은 유지했습니다.</p>
+            <p class="detail-text" hidden>자세히: 팀원 의견으로 공사장 일반 소음까지 다루자는 제안이 들어왔지만, 기존 로드맵은 전술 상황의 폭음/충격음 중심입니다. 로드맵 반영 후 충돌 감지에서 이 차이를 확인하고, 1층에서 직접 포함 범위를 고정합니다.</p>
+            <div class="chip-row">
+              <span class="chip red">충돌 감지</span>
+              <span class="chip amber">결정 필요</span>
+            </div>
+            <div class="actions">
+              <button class="subtle move-handle" type="button">이동</button>
+              <button class="subtle detail-toggle" type="button">자세히</button>
+              <button class="subtle edit-topic">수정</button>
+            </div>
+          </article>
+
+          <article class="topic voice" data-topic="voice" data-detail-card>
+            <small>Topic</small>
+            <h3>마이크: 주변음 보존</h3>
+            <p>팀원 목소리, 경고음, 무전처럼 놓치면 안 되는 소리를 환경음 차단과 분리해서 다룹니다.</p>
+            <p class="detail-text" hidden>자세히: 차단 성능만 높이면 팀원 목소리나 경고음을 놓칠 수 있으므로, 주변음 보존 기준은 별도 topic으로 유지합니다. 질문창 답변이나 회의록에서 나온 보존 조건은 이 topic에 직접 반영합니다.</p>
+            <div class="chip-row">
+              <span class="chip">진행</span>
+            </div>
+            <div class="actions">
+              <button class="subtle move-handle" type="button">이동</button>
+              <button class="subtle detail-toggle" type="button">자세히</button>
+              <button class="subtle edit-topic">수정</button>
+            </div>
+          </article>
+
+          <article class="topic data has-detect has-team" data-topic="data" data-detail-card>
+            <button class="chip detect" data-detect="decision">감지 1</button>
+            <span class="chip team-opinion">팀원 의견</span>
+            <small>Topic</small>
+            <h3>학습 데이터</h3>
+            <p>공개 데이터셋, 라벨 구조, 라이선스, GitHub 문서의 데이터 처리 기준을 함께 확인합니다.</p>
+            <p class="reflection-note">반영됨: 팀원이 언급한 AudioSet 후보를 데이터셋 비교 기준에 포함하고, 라이선스 확인을 우선 조건으로 올렸습니다.</p>
+            <p class="detail-text" hidden>자세히: GitHub 문서와 회의록에서 언급된 데이터 후보를 비교하되, 바로 task로 만들기 전에 데이터셋 라벨이 폭음/충격음 기준에 맞는지 확인합니다. 팀원 의견이 반영되면 어떤 후보가 추가됐는지 감지 카드에 표시합니다.</p>
+            <div class="chip-row">
+              <span class="chip amber">결정 필요</span>
+            </div>
+            <div class="actions">
+              <button class="subtle move-handle" type="button">이동</button>
+              <button class="subtle detail-toggle" type="button">자세히</button>
+              <button class="subtle edit-topic">수정</button>
+            </div>
+          </article>
+
+          <article class="topic test has-team" data-topic="test" data-detail-card>
+            <span class="chip team-opinion">팀원 의견</span>
+            <small>Topic</small>
+            <h3>검증 실험</h3>
+            <p>소음 감소율, 음성 보존, 지연 시간, 착용 조건을 MVP 실험 기준으로 정리합니다.</p>
+            <p class="reflection-note">반영됨: 팀원이 말한 알림 기능은 바로 MVP 범위에 넣지 않고, 검증 실험의 참고 조건으로 연결했습니다.</p>
+            <p class="detail-text" hidden>자세히: 회의 후 task 생성 전, 실험 기준이 실제로 측정 가능한지 확인합니다. 팀원 의견으로 알림 기능이나 착용 조건이 추가되면, 이 topic에 참고 의견으로 연결하고 실험 task 후보를 정리합니다.</p>
+            <div class="chip-row">
+              <span class="chip">진행</span>
+            </div>
+            <div class="actions">
+              <button class="subtle move-handle" type="button">이동</button>
+              <button class="subtle detail-toggle" type="button">자세히</button>
+              <button class="subtle edit-topic">수정</button>
+            </div>
+          </article>
+
+          <aside class="layer-two" id="layer-two">
+            <div class="chip-row">
+              <span class="chip amber">2층 확인</span>
+              <span class="chip">마이크: 환경음 차단</span>
+            </div>
+            <h2>로드맵 반영 후 감지</h2>
+            <div class="notice layer-card" data-detail-card>
+              <div class="layer-card-head">
+                <strong>충돌 감지</strong>
+                <span class="chip teal">팀원 의견</span>
+              </div>
+              <p class="brief-text">회의 중 팀원이 추가한 "공사장 일반 소음도 포함" 의견이 기존 폭음/충격음 중심 로드맵과 충돌합니다.</p>
+              <p class="reflection-note">반영 방식: 팀원 의견은 기존 topic을 덮어쓰지 않고, 환경음 차단 topic의 감지 카드로 연결했습니다.</p>
+              <p class="detail-text" hidden>자세히: 회의-결과록의 정리본은 공사장 일반 소음까지 포함하지만, GitHub 문서와 이전 로드맵은 전술 상황의 폭음/충격음을 우선 처리 대상으로 둡니다. 그래서 AI는 이 의견을 새 task로 만들지 않고, 기존 topic 옆의 충돌 감지로 표시합니다. 1층에서 직접 topic을 수정해 "이번 MVP 포함/제외"를 고정해야 합니다.</p>
+              <button class="subtle detail-toggle" type="button">자세히</button>
+            </div>
+            <div class="notice layer-card" data-detail-card>
+              <div class="layer-card-head">
+                <strong>결정 필요</strong>
+                <span class="chip teal">팀원 의견</span>
+              </div>
+              <p class="brief-text">팀원이 추가한 "감지 후 알림까지 포함" 의견은 좋은 확장이지만, MVP 기준을 넓힐 수 있습니다.</p>
+              <p class="reflection-note">반영 방식: 알림 기능은 검증 실험 topic에 참고 의견으로 연결하고, 환경음 차단 topic에는 MVP 범위 결정 필요 표시를 남겼습니다.</p>
+              <p class="detail-text" hidden>자세히: 회의 중 질문 답변에서는 알림 기능이 사용자 인지 유지에 도움이 된다고 정리됐지만, 현재 task 진행상황은 데이터셋/소음 차단 기준 정리에 집중되어 있습니다. 따라서 지금 task 생성 전에는 "차단만"인지 "감지 후 알림 포함"인지 1층 topic에서 직접 확정해야 합니다.</p>
+              <button class="subtle detail-toggle" type="button">자세히</button>
+            </div>
+            <p>충돌 감지는 회의 후 로드맵 반영 타이밍에만 실행합니다. 2층은 확인만 하고, 실제 내용 변경은 1층 topic의 수정 버튼에서 직접 합니다.</p>
+            <div class="actions">
+              <button class="primary" id="confirm-detection">확인</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <div class="right-stack">
+      <section class="panel ask-panel">
+        <div class="panel-head">
+          <div>
+            <h2>공개 질문</h2>
+            <p>로그인 없이 쓰므로 작성자 이름은 표시하지 않고, 질문/답변만 모두에게 공유합니다.</p>
+          </div>
+          <div class="actions">
+            <span class="chip teal">모두에게 공개</span>
+            <button class="danger" id="clear-questions" type="button">기록 제거</button>
+          </div>
+        </div>
+        <div class="ask-body">
+          <div class="question-log" id="question-log">
+            <article class="message question">
+              <h3><span>질문</span><span class="chip">21:33</span></h3>
+              <p>AudioSet을 쓰면 폭음 데이터셋으로 충분해?</p>
+            </article>
+            <article class="message ai">
+              <h3><span>답변</span><span class="chip teal">로드맵/GitHub/회의록 참고</span></h3>
+              <p>AudioSet은 출발점으로는 가능하지만 총성/폭발음 라벨의 정확도와 라이선스 확인이 필요합니다. 현재 로드맵 기준이면 "폭음/충격음 후보 데이터셋 3개 비교"로 좁히는 게 좋습니다.</p>
+              <div class="actions" style="margin-top:10px">
+                <button class="subtle">카드로 추가</button>
+              </div>
+            </article>
+            <article class="message question">
+              <h3><span>질문</span><span class="chip">21:39</span></h3>
+              <p>현재 GitHub 코드 기준으로 실시간 처리 병목은 어디야?</p>
+            </article>
+            <article class="message ai">
+              <h3><span>답변</span><span class="chip blue">GitHub 참고</span></h3>
+              <p>목업 기준 답변: 입력 버퍼 처리와 모델 추론 지연을 분리해서 봐야 합니다. 실제 구현에서는 GitHub 문서와 코드 요약을 읽은 뒤 병목 후보를 답변합니다.</p>
+            </article>
+          </div>
+          <div class="ask-input">
+            <textarea id="question" placeholder="질문하기. 답변은 기본적으로 현재 로드맵, 회의록, GitHub 자료를 참고합니다."></textarea>
+            <div class="actions">
+              <button class="primary" id="send-question">공개 질문 올리기</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel task-panel">
+        <div class="panel-head">
+          <div>
+            <h2>회의 후 Task 생성</h2>
+            <p>회의 녹음본이나 회의록을 올리고, 충돌을 완화한 뒤 그날의 task를 배정합니다.</p>
+          </div>
+        </div>
+        <div class="meeting-flow">
+          <article class="flow-step">
+            <strong>1. 회의 중</strong>
+            <p>기존 로드맵을 보며 진행하고, 오른쪽 질문창은 답변/근거 확인용으로만 씁니다.</p>
+          </article>
+          <article class="flow-step active">
+            <strong>2. 회의 직후</strong>
+            <p>회의-결과록에 녹음본 또는 정리 회의록을 올리고 IDEA CRUISE에서 로드맵 반영을 누릅니다.</p>
+          </article>
+          <article class="flow-step active">
+            <strong>3. 로드맵 반영 후 충돌 감지</strong>
+            <p>회의가 끝난 뒤 로드맵 반영을 누르는 타이밍에만 감지합니다. 2층에서 확인하고 1층 topic을 직접 고친 뒤 확정합니다.</p>
+          </article>
+          <article class="flow-step">
+            <strong>4. Task 생성</strong>
+            <p>충돌이 완화된 로드맵 기준으로 task 후보를 만들고 in-process에 배정합니다.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="edit-dialog">
+    <form method="dialog" class="dialog-body">
+      <h2>1층 topic 직접 수정</h2>
+      <input id="edit-title" value="마이크: 환경음 차단">
+      <textarea id="edit-text">폭음/충격음 중심으로 좁히되, 회의록의 공사장 일반 소음 범위와 충돌하는지 확인합니다.</textarea>
+      <div class="actions">
+        <button class="primary" value="save">저장</button>
+        <button value="cancel">닫기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const layer = document.getElementById('layer-two');
+    const dialog = document.getElementById('edit-dialog');
+    const roadmapArea = document.querySelector('.roadmap-area');
+    const roadmapCanvas = document.querySelector('.roadmap-canvas');
+    const zoomLabel = document.getElementById('zoom-label');
+    let zoom = 1;
+    let dragState = null;
+    let topicMoveState = null;
+
+    function applyZoom() {
+      roadmapCanvas.style.transform = `scale(${zoom})`;
+      roadmapCanvas.style.width = `${1040 * zoom}px`;
+      roadmapCanvas.style.height = `${710 * zoom}px`;
+      zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
+    }
+
+    function clearDetailFocus() {
+      roadmapCanvas.classList.remove('detail-focus');
+      document.querySelectorAll('.focused-detail').forEach((item) => item.classList.remove('focused-detail'));
+    }
+
+    function setZoom(nextZoom) {
+      zoom = Math.max(0.65, Math.min(1.45, nextZoom));
+      applyZoom();
+    }
+
+    document.getElementById('zoom-in').addEventListener('click', () => setZoom(zoom + 0.1));
+    document.getElementById('zoom-out').addEventListener('click', () => setZoom(zoom - 0.1));
+    document.getElementById('zoom-reset').addEventListener('click', () => {
+      zoom = 1;
+      applyZoom();
+      roadmapArea.scrollLeft = 0;
+      roadmapArea.scrollTop = 0;
+    });
+
+    roadmapArea.addEventListener('pointerdown', (event) => {
+      if (event.target.closest('button, input, textarea, article, aside')) return;
+      dragState = {
+        x: event.clientX,
+        y: event.clientY,
+        left: roadmapArea.scrollLeft,
+        top: roadmapArea.scrollTop
+      };
+      roadmapArea.classList.add('dragging');
+      roadmapArea.setPointerCapture(event.pointerId);
+    });
+
+    roadmapArea.addEventListener('pointermove', (event) => {
+      if (!dragState) return;
+      roadmapArea.scrollLeft = dragState.left - (event.clientX - dragState.x);
+      roadmapArea.scrollTop = dragState.top - (event.clientY - dragState.y);
+    });
+
+    roadmapArea.addEventListener('pointerup', (event) => {
+      dragState = null;
+      roadmapArea.classList.remove('dragging');
+      roadmapArea.releasePointerCapture(event.pointerId);
+    });
+
+    roadmapArea.addEventListener('pointercancel', () => {
+      dragState = null;
+      roadmapArea.classList.remove('dragging');
+    });
+
+    document.querySelectorAll('.move-handle').forEach((button) => {
+      button.addEventListener('pointerdown', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        clearDetailFocus();
+        const topic = button.closest('.topic');
+        topicMoveState = {
+          topic,
+          x: event.clientX,
+          y: event.clientY,
+          left: topic.offsetLeft,
+          top: topic.offsetTop
+        };
+        topic.classList.add('moving');
+        button.setPointerCapture(event.pointerId);
+      });
+
+      button.addEventListener('pointermove', (event) => {
+        if (!topicMoveState) return;
+        const nextLeft = topicMoveState.left + (event.clientX - topicMoveState.x) / zoom;
+        const nextTop = topicMoveState.top + (event.clientY - topicMoveState.y) / zoom;
+        topicMoveState.topic.style.left = `${Math.max(24, Math.min(790, nextLeft))}px`;
+        topicMoveState.topic.style.top = `${Math.max(24, Math.min(520, nextTop))}px`;
+      });
+
+      button.addEventListener('pointerup', (event) => {
+        if (topicMoveState) {
+          topicMoveState.topic.classList.remove('moving');
+        }
+        topicMoveState = null;
+        button.releasePointerCapture(event.pointerId);
+      });
+
+      button.addEventListener('pointercancel', () => {
+        if (topicMoveState) {
+          topicMoveState.topic.classList.remove('moving');
+        }
+        topicMoveState = null;
+      });
+    });
+
+    document.querySelectorAll('[data-detect]').forEach((button) => {
+      button.addEventListener('click', () => {
+        layer.style.display = 'block';
+        document.querySelectorAll('.topic').forEach((topic) => topic.classList.remove('active'));
+        button.closest('.topic').classList.add('active');
+      });
+    });
+    document.querySelectorAll('.edit-topic').forEach((button) => {
+      button.addEventListener('click', () => {
+        const topic = button.closest('.topic');
+        document.getElementById('edit-title').value = topic.querySelector('h3').textContent.trim();
+        document.getElementById('edit-text').value = topic.querySelector('p').textContent.trim();
+        dialog.showModal();
+      });
+    });
+    document.getElementById('confirm-detection').addEventListener('click', () => {
+      layer.style.display = 'none';
+    });
+    document.querySelectorAll('.detail-toggle').forEach((button) => {
+      button.addEventListener('click', () => {
+        const card = button.closest('[data-detail-card]');
+        const detail = card.querySelector('.detail-text');
+        const nextHidden = !detail.hidden;
+        clearDetailFocus();
+        detail.hidden = nextHidden;
+        button.textContent = nextHidden ? '자세히' : '간략히';
+        if (!nextHidden) {
+          card.classList.add('focused-detail');
+          const layerParent = card.closest('.layer-two');
+          if (layerParent) {
+            layerParent.classList.add('focused-detail');
+          }
+          if (card.classList.contains('topic') || card.classList.contains('layer-two') || card.closest('.roadmap-canvas')) {
+            roadmapCanvas.classList.add('detail-focus');
+          }
+        }
+      });
+    });
+    document.getElementById('reflect').addEventListener('click', () => {
+      document.getElementById('reflect-state').textContent = '방금 반영됨: GitHub/회의/task 참고';
+      layer.style.display = 'block';
+    });
+    document.getElementById('send-question').addEventListener('click', () => {
+      const value = document.getElementById('question').value.trim();
+      if (!value) return;
+      const box = document.createElement('article');
+      box.className = 'message question';
+      box.innerHTML = '<h3><span>질문</span><span class="chip">지금</span></h3><p></p>';
+      box.querySelector('p').textContent = value;
+      const log = document.getElementById('question-log');
+      log.append(box);
+      log.scrollTop = log.scrollHeight;
+      document.getElementById('question').value = '';
+    });
+    document.getElementById('clear-questions').addEventListener('click', () => {
+      document.getElementById('question-log').innerHTML = '';
+    });
+    applyZoom();
+  </script>
+</body>
+</html>

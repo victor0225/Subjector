@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subjector 화면 안내</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf3f5;color:#132530;font:16px/1.65 "Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif}
+main{max-width:1080px;margin:auto;padding:48px 20px 80px}
+h1{margin:0 0 8px;font-size:34px}h2{margin:56px 0 4px;font-size:25px}h3{margin:0 0 4px;font-size:18px}
+p{margin:0;color:#4b5f6c}a{color:#0b7769}
+.tree{margin:28px 0 0;padding:22px;background:#fff;border:1px solid #d3e0e7;border-radius:10px}
+.root{display:inline-block;padding:8px 16px;border-radius:7px;background:#0b7769;color:#fff;font-weight:700}
+.tree ul{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.tree li{padding:12px 14px;border:1px solid #d3e0e7;border-radius:8px}.tree li a{font-weight:700}.tree li p{font-size:14px}
+figure{margin:22px 0 0;background:#fff;border:1px solid #d3e0e7;border-radius:10px;overflow:hidden}
+figcaption{padding:16px 20px;border-bottom:1px solid #d3e0e7}
+img{display:block;width:100%;height:auto}
+</style>
+</head>
+<body><main>
+<h1>Subjector 화면 안내</h1>
+<p>회의에서 정한 기준을 할 일로 바꾸고, 진행 상황과 결과를 팀이 함께 보는 도구입니다. 그림을 누르면 해당 화면이 HTML로 열립니다.</p>
+<div class="tree"><span class="root">Subjector</span><ul>
+<li><a href="#idea-cruise">IDEA CRUISE</a><p>웹 · 회의 기준을 정리하고 할 일 후보를 만듦</p></li>
+<li><a href="#tasks">할 일 진행</a><p>Slack · 수락, 제출, 변경</p></li>
+<li><a href="#records">기록</a><p>Slack · 하루 요약과 프로젝트 누적 정리</p></li>
+</ul></div>
+
+<h2 id="idea-cruise">1. IDEA CRUISE</h2><p>회의 중에 쓰는 Subjector의 웹 기능입니다.</p>
+<figure><figcaption><h3>로드맵</h3><p>확정한 기준은 고정하고, 아직 정하지 않은 주제는 초안으로 둡니다.</p></figcaption><a href="idea-cruise-roadmap.html"><img src="images/idea-cruise-roadmap.png" alt="주제 카드가 왼쪽에서 오른쪽으로 이어진 로드맵"></a></figure>
+<figure><figcaption><h3>주제 상세</h3><p>카드를 누르면 기준 내용과 근거, 적용 범위가 열립니다.</p></figcaption><a href="idea-cruise-detail.html"><img src="images/idea-cruise-detail.png" alt="로드맵 카드 옆에 열린 상세 창"></a></figure>
+<figure><figcaption><h3>할 일 후보</h3><p>회의 자료에서 나온 후보의 담당자와 완료 기준을 확인하고 Slack 보드로 보냅니다.</p></figcaption><a href="idea-cruise-tasks.html"><img src="images/idea-cruise-tasks.png" alt="오른쪽에 할 일 후보 카드가 표시된 화면"></a></figure>
+<figure><figcaption><h3>공개 질문</h3><p>질문과 답변을 팀 전체가 같은 기록으로 봅니다.</p></figcaption><a href="idea-cruise-questions.html"><img src="images/idea-cruise-questions.png" alt="질문과 답변이 있는 오른쪽 서랍 창"></a></figure>
+
+<h2 id="tasks">2. 할 일 진행</h2><p>Slack 화면은 실제 워크스페이스가 아니라 안내용으로 만든 가상 화면입니다. 메시지 형식은 실제 봇 코드로 만들었습니다.</p>
+<figure><figcaption><h3>개인 보드</h3><p>봇에게 <b>출근</b>을 보내면 내 할 일이 열립니다. 수락하면 도움 받기와 작업 제출 버튼이 나타납니다.</p></figcaption><a href="slack-personal-board.html"><img src="images/slack-personal-board.png" alt="Slack DM의 개인 할 일 보드"></a></figure>
+<figure><figcaption><h3>작업 제출</h3><p>결과를 적고 파일을 첨부합니다.</p></figcaption><a href="slack-submit.html"><img src="images/slack-submit.png" alt="작업 제출 입력 창"></a></figure>
+<figure><figcaption><h3>변경</h3><p>할 일, 확인할 것, 완료 기준을 현실에 맞게 고칩니다.</p></figcaption><a href="slack-change.html"><img src="images/slack-change.png" alt="할 일 변경 입력 창"></a></figure>
+<figure><figcaption><h3>팀 보드 #in-process</h3><p>팀원별 진행 상태를 모두가 봅니다.</p></figcaption><a href="slack-team-board.html"><img src="images/slack-team-board.png" alt="in-process 채널의 팀 진행 보드"></a></figure>
+
+<h2 id="records">3. 기록</h2><p>하루의 결과와 프로젝트의 현재 상태를 남깁니다. 아래도 가상 화면입니다.</p>
+<figure><figcaption><h3>오늘 요약</h3><p>완료한 일과 남은 일을 개인 메시지로 받습니다.</p></figcaption><a href="slack-daily-summary.html"><img src="images/slack-daily-summary.png" alt="Slack DM의 하루 요약"></a></figure>
+<figure><figcaption><h3>누적 정리 #finals</h3><p>프로젝트 상태, 다음에 볼 것, 변경 이력을 모읍니다.</p></figcaption><a href="slack-finals.html"><img src="images/slack-finals.png" alt="finals 채널의 프로젝트 누적 정리"></a></figure>
+</main></body></html>
