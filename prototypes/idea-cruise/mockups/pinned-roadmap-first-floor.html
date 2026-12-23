@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IDEA CRUISE pinned roadmap mockup</title>
+  <style>
+    :root {
+      --bg: #eef3f4;
+      --panel: #fbfdfd;
+      --ink: #153137;
+      --muted: #62777d;
+      --line: #a9c0c7;
+      --blue: #16647d;
+      --green: #dff3e8;
+      --green-line: #61a882;
+      --yellow: #fff0bc;
+      --yellow-line: #caa63e;
+      --red: #ffe2df;
+      --red-line: #c96a61;
+      --shadow: 0 16px 34px rgba(38, 67, 73, 0.13);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, "Malgun Gothic", sans-serif;
+    }
+
+    main {
+      min-height: 100vh;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: minmax(720px, 1fr) 360px;
+      gap: 16px;
+    }
+
+    .roadmap-shell,
+    .side {
+      background: var(--panel);
+      border: 1px solid #d4e0e3;
+      box-shadow: var(--shadow);
+    }
+
+    .roadmap-shell {
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 760px;
+    }
+
+    .toolbar {
+      padding: 12px 14px;
+      border-bottom: 1px solid #dce7ea;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fbfb;
+    }
+
+    .toolbar h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .toolbar p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .actions,
+    .node-actions,
+    .detail-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid #b9cbd0;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 7px 9px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    button.warn {
+      background: #fff7dc;
+      border-color: var(--yellow-line);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid rgba(22, 100, 125, 0.25);
+      outline-offset: 2px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      overflow: auto;
+      background:
+        linear-gradient(90deg, rgba(22, 100, 125, 0.06) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(22, 100, 125, 0.05) 1px, transparent 1px);
+      background-size: 80px 80px;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1200px;
+      height: 720px;
+      transform-origin: top left;
+    }
+
+    svg.edges {
+      position: absolute;
+      inset: 0;
+      width: 1200px;
+      height: 720px;
+      pointer-events: none;
+    }
+
+    .edge {
+      fill: none;
+      stroke: var(--blue);
+      stroke-width: 2;
+      marker-end: url(#arrow);
+    }
+
+    .edge.conflict {
+      stroke: var(--red-line);
+      stroke-dasharray: 8 7;
+      marker-end: none;
+      opacity: 0.8;
+    }
+
+    .node {
+      position: absolute;
+      width: 214px;
+      min-height: 126px;
+      border: 2px solid #0d596f;
+      border-left-width: 7px;
+      border-radius: 7px;
+      background: var(--green);
+      box-shadow: 0 12px 24px rgba(25, 59, 66, 0.14);
+      padding: 11px 11px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .node.unfixed {
+      background: var(--yellow);
+      border-color: var(--yellow-line);
+    }
+
+    .node.alert {
+      background: var(--red);
+      border-color: var(--red-line);
+    }
+
+    .node.selected {
+      outline: 4px solid rgba(22, 100, 125, 0.25);
+      outline-offset: 3px;
+      z-index: 4;
+    }
+
+    .node h2 {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.28;
+    }
+
+    .badges {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      border-radius: 999px;
+      padding: 3px 7px;
+      font-size: 11px;
+      color: #254147;
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(20, 82, 97, 0.18);
+    }
+
+    .node p {
+      margin: 0;
+      color: #314e55;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .node-actions button {
+      padding: 5px 7px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.74);
+    }
+
+    .pin {
+      font-weight: 700;
+    }
+
+    .pin.is-fixed {
+      color: #0f6843;
+      border-color: var(--green-line);
+    }
+
+    .side {
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 760px;
+      overflow: auto;
+    }
+
+    .panel {
+      border: 1px solid #d9e4e7;
+      border-radius: 8px;
+      background: #fff;
+      padding: 12px;
+    }
+
+    .panel h3 {
+      margin: 0 0 9px;
+      font-size: 15px;
+    }
+
+    .legend {
+      display: grid;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid #abc0c6;
+      flex: 0 0 auto;
+    }
+
+    .field {
+      display: grid;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #b9cbd0;
+      border-radius: 6px;
+      padding: 8px;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .detail {
+      position: absolute;
+      width: 370px;
+      min-height: 420px;
+      background: rgba(251, 253, 253, 0.97);
+      border: 2px solid #0d596f;
+      border-radius: 8px;
+      box-shadow: 0 28px 70px rgba(14, 48, 56, 0.27);
+      padding: 16px;
+      z-index: 10;
+    }
+
+    .detail h2 {
+      margin: 8px 0 10px;
+      font-size: 22px;
+    }
+
+    .detail-section {
+      border-top: 1px solid #dbe7ea;
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+
+    .detail-section strong {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .detail-section ul {
+      margin: 0;
+      padding-left: 18px;
+      line-height: 1.55;
+      font-size: 13px;
+    }
+
+    .detail-section p {
+      margin: 0;
+      line-height: 1.55;
+      font-size: 13px;
+    }
+
+    .detail-backdrop .node:not(.selected),
+    .detail-backdrop .edges {
+      filter: blur(3px);
+      opacity: 0.34;
+    }
+
+    .status-line {
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    @media (max-width: 1120px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .side {
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="roadmap-shell" aria-label="로드맵 목업">
+      <header class="toolbar">
+        <div>
+          <h1>전술 헤드셋 로드맵</h1>
+          <p>카드 고정 = 기준 확정 / 전체 저장 = 현재 구조를 AI 반영 기준으로 보관</p>
+        </div>
+        <div class="actions">
+          <button id="zoom-out" type="button">축소</button>
+          <button id="zoom-in" type="button">확대</button>
+          <button id="save-map" class="primary" type="button">전체 저장</button>
+        </div>
+      </header>
+      <div class="canvas-wrap">
+        <div id="canvas" class="canvas">
+          <svg class="edges" viewBox="0 0 1200 720" aria-hidden="true">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#16647d"></path>
+              </marker>
+            </defs>
+            <g id="edges"></g>
+          </svg>
+          <div id="nodes"></div>
+          <article id="detail" class="detail" hidden></article>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel">
+        <h3>상태 구분</h3>
+        <div class="legend">
+          <span><i class="swatch" style="background: var(--green); border-color: var(--green-line);"></i>고정됨: 회의 기준, 표준으로 봐도 됨</span>
+          <span><i class="swatch" style="background: var(--yellow); border-color: var(--yellow-line);"></i>미고정: 로드맵에는 저장 가능하지만 아직 마무리 아님</span>
+          <span><i class="swatch" style="background: var(--red); border-color: var(--red-line);"></i>주의: 이후 충돌 감지에서 표시할 후보</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>선택 카드 수정</h3>
+        <form id="editor">
+          <div class="field">
+            <label for="title">큰 주제</label>
+            <input id="title" type="text">
+          </div>
+          <div class="field">
+            <label for="parent">브랜치</label>
+            <select id="parent"></select>
+          </div>
+          <div class="field">
+            <label for="summary">1층 요약</label>
+            <textarea id="summary"></textarea>
+          </div>
+          <div class="field">
+            <label for="context">2층 맥락</label>
+            <textarea id="context"></textarea>
+          </div>
+          <div class="field">
+            <label for="fixed">회의에서 fix된 사항</label>
+            <textarea id="fixed"></textarea>
+          </div>
+          <div class="field">
+            <label for="open">아직 애매한 사항</label>
+            <textarea id="open"></textarea>
+          </div>
+          <div class="actions">
+            <button class="primary" type="submit">카드 저장</button>
+            <button id="add-child" type="button">자식 카드 추가</button>
+            <button id="add-root" type="button">새 루트 카드</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h3>AI 반영 규칙</h3>
+        <p class="status-line">1. 고정 카드는 회의에서 명시 변경되기 전까지 유지.</p>
+        <p class="status-line">2. 미고정 카드는 AI가 회의록/task/GitHub를 보고 보강 가능.</p>
+        <p class="status-line">3. 전체 저장은 고정 여부와 별개로 현재 배치와 브랜치를 기억.</p>
+        <p id="saved-status" class="status-line"></p>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const nodes = [
+      {
+        id: 'goal',
+        title: '전술 헤드셋 MVP 기준',
+        parentId: '',
+        x: 45,
+        y: 285,
+        fixed: true,
+        alert: false,
+        summary: '팀 프로젝트의 중심 목표. 아직 세부 구현은 하위 브랜치에서 나뉜다.',
+        context: '이 대화에서 반복적으로 언급된 최상위 목표입니다. 이후 카드들은 이 MVP를 구성하는 장치, 학습, 통신 흐름으로 분리됩니다.',
+        fixedItems: ['전술 헤드셋을 만드는 프로젝트라는 방향', '로드맵은 회의에서 결정된 기준을 중심으로 유지'],
+        openItems: ['최종 시연에서 반드시 보여줄 핵심 장면', '하드웨어 통합 기준과 소프트웨어 기준의 우선순위']
+      },
+      {
+        id: 'sound',
+        title: '소리 수집 장치부',
+        parentId: 'goal',
+        x: 345,
+        y: 115,
+        fixed: true,
+        alert: false,
+        summary: '헤드셋과 ESP32 연결을 통해 소리 입력을 받는 흐름.',
+        context: '네가 헤드셋, ESP32 연결부는 소리 듣는 것과 관련된 카드라고 정리했습니다. 그래서 학습부/통신부와 병렬 브랜치로 둡니다.',
+        fixedItems: ['헤드셋/ESP32 연결은 소리 입력 쪽으로 분류', '라즈베리 파이끼리 통신하는 문제와 분리'],
+        openItems: ['ESP32가 실제 오디오 처리까지 맡는지, 단순 입력/제어만 맡는지', '소음 차단을 하드웨어에서 할지 소프트웨어에서 할지']
+      },
+      {
+        id: 'learning',
+        title: '라즈베리 파이 학습부',
+        parentId: 'goal',
+        x: 345,
+        y: 292,
+        fixed: true,
+        alert: false,
+        summary: '라즈베리 파이에서 사용할 데이터와 학습/분류 기준을 정하는 흐름.',
+        context: '회의에서 라즈베리 파이를 사용해 학습을 진행하는 방향이 나온 것으로 보고, 데이터 선정과 모델 검증을 오른쪽 하위 카드로 뻗게 잡았습니다.',
+        fixedItems: ['라즈베리 파이 학습부를 독립 브랜치로 유지', '데이터 기준 카드가 이 브랜치 아래로 연결됨'],
+        openItems: ['실제 학습을 Pi에서 할지, 학습은 외부에서 하고 Pi는 추론만 할지', '데이터셋 품질 기준']
+      },
+      {
+        id: 'comm',
+        title: '라즈베리 파이 통신부',
+        parentId: 'goal',
+        x: 345,
+        y: 468,
+        fixed: false,
+        alert: false,
+        summary: '라즈베리 파이끼리 데이터를 주고받는 방식 정리.',
+        context: '네가 통신부는 라즈베리 파이끼리 통신하는 방법에 관한 것이라고 정리했습니다. 아직 구현 방식은 미정일 수 있어 미고정으로 둡니다.',
+        fixedItems: ['소리 입력 브랜치와 통신 브랜치는 같은 것이 아님'],
+        openItems: ['Wi-Fi, BLE, 로컬 네트워크 등 통신 방식', '통신 지연/안정성 기준']
+      },
+      {
+        id: 'data',
+        title: '데이터 기준',
+        parentId: 'learning',
+        x: 670,
+        y: 238,
+        fixed: false,
+        alert: false,
+        summary: '드론 소리, 말소리 등 학습 데이터의 범위와 기준.',
+        context: '이전 그림에서 라즈베리 파이 학습부 오른쪽으로 드론 소리 데이터와 말소리 데이터가 이어졌습니다. 이번 목업에서는 둘을 묶어 데이터 기준 카드로 보여줍니다.',
+        fixedItems: ['드론 소리와 말소리 데이터가 후보로 언급됨'],
+        openItems: ['어떤 환경의 소리를 포함할지', '소음 섞인 데이터가 필요한지', '데이터 수집/라벨링 담당']
+      },
+      {
+        id: 'filter',
+        title: '소음 차단 기준',
+        parentId: 'sound',
+        x: 670,
+        y: 80,
+        fixed: false,
+        alert: true,
+        summary: '소음 차단을 어디까지 처리할지 정해야 하는 후보 기준.',
+        context: '이전 대화에서 예시로 “소음 차단만 필터링 하기로 했음”이 나왔습니다. 아직 실제 회의 결정으로 확정된지는 알 수 없어 주의 카드로 둡니다.',
+        fixedItems: ['소음 차단/필터링이 결정 카드 후보로 언급됨'],
+        openItems: ['필터링 범위', '하드웨어 처리와 소프트웨어 처리의 경계', '완료 기준']
+      },
+      {
+        id: 'integration',
+        title: '통합 시연 기준',
+        parentId: 'goal',
+        x: 965,
+        y: 292,
+        fixed: false,
+        alert: false,
+        summary: '각 브랜치가 합쳐져 무엇을 보여주면 MVP인지 정하는 카드.',
+        context: '현재 대화에서 세부 브랜치는 보이지만, 최종적으로 어떤 장면을 시연해야 완료인지가 아직 덜 구체화되어 보입니다.',
+        fixedItems: ['장치부, 학습부, 통신부가 최종적으로 합쳐져야 함'],
+        openItems: ['시연 성공 조건', '반드시 연결해야 하는 브랜치', '이번 회의 task로 내려보낼 범위']
+      }
+    ];
+
+    let selectedId = 'learning';
+    let scale = 1;
+    let nextId = 1;
+
+    const canvas = document.getElementById('canvas');
+    const nodesEl = document.getElementById('nodes');
+    const edgesEl = document.getElementById('edges');
+    const detailEl = document.getElementById('detail');
+    const titleInput = document.getElementById('title');
+    const parentInput = document.getElementById('parent');
+    const summaryInput = document.getElementById('summary');
+    const contextInput = document.getElementById('context');
+    const fixedInput = document.getElementById('fixed');
+    const openInput = document.getElementById('open');
+    const savedStatus = document.getElementById('saved-status');
+
+    function nodeById(id) {
+      return nodes.find((node) => node.id === id);
+    }
+
+    function childrenOf(id) {
+      return nodes.filter((node) => node.parentId === id);
+    }
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function splitLines(value) {
+      return String(value || '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+    }
+
+    function renderEdges() {
+      const lines = nodes
+        .filter((node) => node.parentId && nodeById(node.parentId))
+        .map((node) => {
+          const parent = nodeById(node.parentId);
+          const startX = parent.x + 214;
+          const startY = parent.y + 63;
+          const endX = node.x;
+          const endY = node.y + 63;
+          const midX = startX + Math.max(80, (endX - startX) / 2);
+          return `<path class="edge" d="M ${startX} ${startY} C ${midX} ${startY}, ${midX} ${endY}, ${endX} ${endY}"></path>`;
+        })
+        .join('');
+
+      const conflict = '<path class="edge conflict" d="M 559 178 C 636 170, 640 143, 670 143"></path>';
+      edgesEl.innerHTML = lines + conflict;
+    }
+
+    function renderNodes() {
+      nodesEl.innerHTML = nodes.map((node) => {
+        const selected = node.id === selectedId;
+        const stateClass = node.alert ? 'alert' : node.fixed ? '' : 'unfixed';
+        const pinText = node.fixed ? '고정됨' : '고정';
+        const fixedBadge = node.fixed ? '기준' : '미고정';
+        const alertBadge = node.alert ? '<span class="badge">충돌 후보</span>' : '';
+        return `
+          <article class="node ${stateClass} ${selected ? 'selected' : ''}" style="left:${node.x}px;top:${node.y}px" data-node="${node.id}">
+            <h2>${escapeHtml(node.title)}</h2>
+            <div class="badges">
+              <span class="badge">${fixedBadge}</span>
+              ${alertBadge}
+            </div>
+            <p>${escapeHtml(node.summary)}</p>
+            <div class="node-actions">
+              <button class="pin ${node.fixed ? 'is-fixed' : ''}" data-pin="${node.id}" type="button">${pinText}</button>
+              <button data-detail="${node.id}" type="button">2층</button>
+              <button data-move="${node.id}" data-dx="-40" type="button">왼쪽</button>
+              <button data-move="${node.id}" data-dx="40" type="button">오른쪽</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderEditor() {
+      const selected = nodeById(selectedId);
+      parentInput.innerHTML = '<option value="">부모 없음</option>' + nodes
+        .filter((node) => node.id !== selectedId)
+        .map((node) => `<option value="${node.id}">${escapeHtml(node.title)}</option>`)
+        .join('');
+
+      if (!selected) return;
+      titleInput.value = selected.title;
+      parentInput.value = selected.parentId;
+      summaryInput.value = selected.summary;
+      contextInput.value = selected.context;
+      fixedInput.value = selected.fixedItems.join('\n');
+      openInput.value = selected.openItems.join('\n');
+    }
+
+    function renderDetail() {
+      const selected = nodeById(selectedId);
+      if (!selected || detailEl.hidden) return;
+      detailEl.style.left = Math.min(selected.x + 245, 800) + 'px';
+      detailEl.style.top = Math.max(30, selected.y - 54) + 'px';
+      detailEl.innerHTML = `
+        <div class="badges">
+          <span class="badge">2층 상세</span>
+          <span class="badge">${selected.fixed ? '고정된 기준' : '미고정 카드'}</span>
+        </div>
+        <h2>${escapeHtml(selected.title)}</h2>
+        <div class="detail-section">
+          <strong>회의에서 어느 정도 구체화됐는지</strong>
+          <p>${escapeHtml(selected.context)}</p>
+        </div>
+        <div class="detail-section">
+          <strong>회의 내용 중 fix된 사항</strong>
+          <ul>${selected.fixedItems.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+        </div>
+        <div class="detail-section">
+          <strong>아직 애매한 사항</strong>
+          <ul>${selected.openItems.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
+        </div>
+        <div class="detail-actions detail-section">
+          <button data-close-detail type="button">닫기</button>
+        </div>
+      `;
+    }
+
+    function render() {
+      canvas.style.transform = `scale(${scale})`;
+      renderEdges();
+      renderNodes();
+      renderEditor();
+      renderDetail();
+    }
+
+    nodesEl.addEventListener('click', (event) => {
+      const pin = event.target.closest('[data-pin]');
+      if (pin) {
+        const node = nodeById(pin.dataset.pin);
+        if (node) {
+          node.fixed = !node.fixed;
+          node.alert = false;
+          selectedId = node.id;
+        }
+        render();
+        return;
+      }
+
+      const detail = event.target.closest('[data-detail]');
+      if (detail) {
+        selectedId = detail.dataset.detail;
+        detailEl.hidden = false;
+        canvas.classList.add('detail-backdrop');
+        render();
+        return;
+      }
+
+      const move = event.target.closest('[data-move]');
+      if (move) {
+        const node = nodeById(move.dataset.move);
+        if (node) {
+          node.x = Math.max(20, node.x + Number(move.dataset.dx));
+          selectedId = node.id;
+        }
+        render();
+        return;
+      }
+
+      const card = event.target.closest('[data-node]');
+      if (card) {
+        selectedId = card.dataset.node;
+        detailEl.hidden = true;
+        canvas.classList.remove('detail-backdrop');
+        render();
+      }
+    });
+
+    detailEl.addEventListener('click', (event) => {
+      if (event.target.closest('[data-close-detail]')) {
+        detailEl.hidden = true;
+        canvas.classList.remove('detail-backdrop');
+        render();
+      }
+    });
+
+    document.getElementById('editor').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const selected = nodeById(selectedId);
+      if (!selected) return;
+      selected.title = titleInput.value.trim() || selected.title;
+      selected.parentId = parentInput.value;
+      selected.summary = summaryInput.value.trim() || selected.summary;
+      selected.context = contextInput.value.trim() || selected.context;
+      selected.fixedItems = splitLines(fixedInput.value);
+      selected.openItems = splitLines(openInput.value);
+      render();
+    });
+
+    document.getElementById('add-child').addEventListener('click', () => {
+      const parent = nodeById(selectedId) || nodes[0];
+      const id = `manual-${nextId++}`;
+      nodes.push({
+        id,
+        title: '회의 중 추가 카드',
+        parentId: parent.id,
+        x: parent.x + 325,
+        y: parent.y + childrenOf(parent.id).length * 155,
+        fixed: false,
+        alert: false,
+        summary: '회의 중 떠오른 새 주제. 저장은 가능하지만 아직 기준은 아님.',
+        context: '사용자가 회의 중 직접 추가한 카드입니다. 고정 버튼을 누르기 전까지 AI는 미완성 기준으로 취급합니다.',
+        fixedItems: ['아직 없음'],
+        openItems: ['무엇을 기준으로 마무리할지 정해야 함']
+      });
+      selectedId = id;
+      detailEl.hidden = true;
+      canvas.classList.remove('detail-backdrop');
+      render();
+    });
+
+    document.getElementById('add-root').addEventListener('click', () => {
+      const id = `root-${nextId++}`;
+      nodes.push({
+        id,
+        title: '새 큰 주제',
+        parentId: '',
+        x: 45,
+        y: 70,
+        fixed: false,
+        alert: false,
+        summary: '기존 로드맵과 분리해서 검토할 새 흐름.',
+        context: '회의 중 새 루트로 추가한 카드입니다. 전체 저장하면 다음 AI 반영의 참고 대상이 됩니다.',
+        fixedItems: ['아직 없음'],
+        openItems: ['기존 루트와 합칠지 분리할지 결정 필요']
+      });
+      selectedId = id;
+      render();
+    });
+
+    document.getElementById('zoom-in').addEventListener('click', () => {
+      scale = Math.min(1.25, scale + 0.1);
+      render();
+    });
+
+    document.getElementById('zoom-out').addEventListener('click', () => {
+      scale = Math.max(0.7, scale - 0.1);
+      render();
+    });
+
+    document.getElementById('save-map').addEventListener('click', () => {
+      const fixedCount = nodes.filter((node) => node.fixed).length;
+      const looseCount = nodes.length - fixedCount;
+      savedStatus.textContent = `저장됨: 고정 ${fixedCount}개, 미고정 ${looseCount}개. AI는 이 구조를 다음 반영 기준으로 사용.`;
+    });
+
+    render();
+  </script>
+</body>
+</html>

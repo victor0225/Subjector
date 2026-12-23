@@ -15,6 +15,9 @@
   --soft-green: #e6f6f0;
   --soft-amber: #fff3dd;
   --soft-violet: #f2efff;
+  --soft-fixed: #e6f6e8;
+  --soft-unfixed: #fff3cf;
+  --soft-conflict: #ffe3e1;
   --shadow: 0 16px 34px rgba(19, 37, 48, 0.12);
 }
 
@@ -163,6 +166,12 @@ header p {
   color: var(--green);
 }
 
+.tag.amber {
+  border-color: #e6c980;
+  background: var(--soft-unfixed);
+  color: var(--amber);
+}
+
 .tag.rose {
   border-color: #efbdc2;
   background: var(--soft-red);
@@ -183,7 +192,7 @@ header p {
 
 .app-shell {
   display: grid;
-  grid-template-columns: minmax(720px, 1.45fr) minmax(360px, 0.55fr);
+  grid-template-columns: minmax(720px, 1.55fr) minmax(360px, 0.45fr);
   gap: 16px;
   padding: 18px 22px;
 }
@@ -210,6 +219,10 @@ header p {
 
 .panel-head p {
   margin-bottom: 0;
+}
+
+.panel-head.compact {
+  min-height: 66px;
 }
 
 .roadmap-panel {
@@ -282,11 +295,13 @@ header p {
   border: 1px solid var(--line);
   border-left: 5px solid var(--green);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.97);
+  background: var(--soft-fixed);
   box-shadow: 0 12px 24px rgba(19, 37, 48, 0.12);
   padding: 12px;
   text-align: left;
   transition: transform 160ms ease, opacity 160ms ease, filter 160ms ease, box-shadow 160ms ease;
+  cursor: grab;
+  user-select: none;
 }
 
 .topic-node:hover {
@@ -300,13 +315,19 @@ header p {
 }
 
 .topic-node.fixed {
-  border-left-color: var(--blue);
+  border-left-color: var(--green);
+  background: var(--soft-fixed);
+}
+
+.topic-node.unfixed {
+  border-left-color: var(--amber);
+  background: var(--soft-unfixed);
 }
 
 .topic-node.conflict {
   border-color: #efbdc2;
   border-left-color: var(--red);
-  background: #fffafa;
+  background: var(--soft-conflict);
 }
 
 .roadmap.card-layer-on .topic-node:not(.active) {
@@ -340,6 +361,18 @@ header p {
 
 .topic-meta {
   margin-top: 10px;
+}
+
+.topic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.topic-actions button {
+  padding: 5px 7px;
+  font-size: 12px;
 }
 
 .empty-roadmap {
@@ -389,7 +422,8 @@ header p {
 }
 
 .topic-editor,
-.ai-card {
+.ai-card,
+.detail-sections {
   display: grid;
   gap: 10px;
   padding: 12px;
@@ -398,6 +432,36 @@ header p {
 .topic-editor {
   border-bottom: 1px solid var(--line);
   background: #fbfdff;
+}
+
+.detail-sections {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.detail-sections article {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcfd;
+  padding: 10px;
+}
+
+.detail-sections strong {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12px;
+}
+
+.detail-sections p,
+.detail-sections ul {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.48;
+}
+
+.detail-sections ul {
+  padding-left: 18px;
 }
 
 .ai-card {
@@ -472,15 +536,52 @@ header p {
   font-weight: 800;
 }
 
-.task-panel {
+.side-stack {
+  display: grid;
+  grid-template-rows: minmax(280px, 0.48fr) minmax(320px, 0.52fr);
+  gap: 16px;
   min-height: calc(100vh - 150px);
+}
+
+.questions-panel,
+.task-panel {
+  min-height: 0;
+}
+
+.public-questions {
+  display: grid;
+  gap: 10px;
+  max-height: calc((100vh - 250px) * 0.48);
+  min-height: 190px;
+  overflow: auto;
+  padding: 14px;
+}
+
+.question-card {
+  display: grid;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  padding: 11px;
+}
+
+.question-card p {
+  margin-bottom: 0;
+}
+
+.question-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  padding: 0 14px 14px;
 }
 
 .tasks {
   display: grid;
   gap: 12px;
-  max-height: calc(100vh - 230px);
-  min-height: 560px;
+  max-height: calc((100vh - 250px) * 0.52);
+  min-height: 240px;
   overflow: auto;
   padding: 14px;
 }
@@ -519,23 +620,6 @@ header p {
   gap: 8px;
 }
 
-.meeting-panel {
-  margin: 0 22px 22px;
-}
-
-.record {
-  margin: 14px;
-  padding: 12px;
-  min-height: 190px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fbfcfe;
-  white-space: pre-wrap;
-  font-family: Consolas, "Courier New", monospace;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
 dialog {
   width: min(620px, calc(100vw - 40px));
   border: 1px solid var(--line);
@@ -564,12 +648,18 @@ dialog textarea {
   }
 
   .roadmap-panel,
-  .task-panel {
+  .task-panel,
+  .side-stack {
     min-height: auto;
   }
 
   .roadmap-shell,
-  .tasks {
+  .tasks,
+  .public-questions {
     max-height: none;
+  }
+
+  .side-stack {
+    grid-template-rows: auto auto;
   }
 }

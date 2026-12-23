@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>작업 제출</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;color:#1d1c1d;background:#fff}
+.note{padding:7px 16px;background:#fff3cf;color:#6b4a00;font-size:13px;text-align:center}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:680px;position:relative}
+nav{background:#38243b;color:#d9cddb;padding:16px 10px}nav h2{margin:0 8px 18px;font-size:17px;color:#fff}nav h3{margin:16px 8px 4px;font-size:12px;font-weight:600}
+nav span{display:block;padding:4px 8px;border-radius:6px}nav .on{background:#fff;color:#38243b;font-weight:700}
+main>h1{margin:0;padding:14px 20px;border-bottom:1px solid #ddd;font-size:18px}
+.msg{display:flex;gap:10px;padding:14px 20px}.avatar{flex:0 0 36px;height:36px;border-radius:7px;display:grid;place-items:center;background:#7b8a94;color:#fff;font-weight:700}.avatar.bot{background:#0b7769}
+.body{min-width:0;flex:1}.body header{display:flex;gap:7px;align-items:baseline}em{font-style:normal;font-size:11px;background:#e8e8e8;padding:0 4px;border-radius:3px}time{font-size:12px;color:#616061}
+.section{white-space:pre-wrap;margin:3px 0 8px;overflow-wrap:anywhere}code{color:#b3264a;background:#f6f6f6;border:1px solid #ddd;border-radius:3px;padding:0 3px;font-size:13px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}.btn{border:1px solid #bbb;border-radius:5px;padding:5px 12px;font-weight:700;font-size:14px}.primary{background:#007a5a;border-color:#007a5a;color:#fff}.danger{color:#c01343;border-color:#c01343}
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px}.modal{width:min(520px,100%);background:#fff;border-radius:9px;padding:20px}.modal h2{margin:0 0 12px;font-size:20px}
+.input{margin:14px 0}.input i{font-style:normal;font-weight:400;color:#616061}.field{border:1px solid #999;border-radius:5px;padding:8px 11px;margin-top:5px;color:#6b6b6b;font-size:14px}.multi{min-height:74px}.file{text-align:center;border-style:dashed}.input small{color:#616061}.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+@media(max-width:640px){.app{grid-template-columns:1fr}nav{display:none}}
+</style></head><body>
+<div class="note">안내용 가상 화면입니다. 메시지 형식은 실제 봇 코드로 만들었고, 사람과 내용은 예시입니다.</div>
+<div class="app"><nav><h2>팀 워크스페이스</h2><h3>채널</h3><span class=""># 회의-결과록</span><span class=""># in-process</span><span class=""># finals</span><h3>다이렉트 메시지</h3><span class="on">Subjector Bot</span></nav>
+<main><h1>Subjector Bot</h1><article class="msg"><span class="avatar ">팀</span><div class="body"><header><b>팀장</b><time>오전 9:00</time></header><div class="section">출근</div></div></article><article class="msg"><span class="avatar bot">S</span><div class="body"><header><b>Subjector Bot</b><em>앱</em><time>오전 9:00</time></header><div class="section">팀장님, 출근 명령을 확인했습니다. DM 개인 task 보드를 열겠습니다.</div></div></article><article class="msg"><span class="avatar bot">S</span><div class="body"><header><b>Subjector Bot</b><em>앱</em><time>오전 9:00</time></header><div class="section"><b>팀장님 개인 task 보드</b>
+기준일: 2026-08-10</div><div class="section">1. <b>마이크 3개 입력 확인</b>
+   • 상태: 🟡 <code>수락</code>
+   • 중요도: 상
+   • 해야 할 일: 마이크 3개가 동시에 들어오는지 확인
+   • 확인할 것: 연결 핀, 샘플레이트
+   • 완료 기준: 10초 녹음에서 세 채널이 모두 들림</div><div class="actions"><span class="btn ">도움 받기</span><span class="btn primary">작업 제출</span><span class="btn danger">변경</span><span class="btn ">정리</span></div><div class="section">2. <b>케이스 고정 방식 정하기</b>
+   • 상태: 🟡 <code>미시작</code>
+   • 중요도: 중
+   • 해야 할 일: 보드를 헤드셋에 고정할 방법 비교
+   • 확인할 것: 보드 크기, 나사 규격
+   • 완료 기준: 후보 2개를 비교하고 하나 선택</div><div class="actions"><span class="btn primary">수락</span><span class="btn danger">변경</span><span class="btn ">정리</span></div></div></article></main><div class="overlay"><section class="modal"><h2>작업 제출</h2><div class="section"><b>마이크 3개 입력 확인</b></div><div class="input"><b>제출 내용</b><div class="field multi">제출한 결과, 확인한 내용, 완료 기준 충족 여부, 남은 일을 적어 주세요. 파일을 첨부했다면 파일에서 무엇을 보면 되는지도 함께 적어 주세요.</div></div><div class="input"><b>첨부 파일 <i>(선택)</i></b><div class="field file">파일 추가</div><small>Word, PDF, 이미지 등 직접 작업 산출물을 첨부할 수 있습니다.</small></div><div class="foot"><span class="btn">취소</span><span class="btn primary">제출</span></div></section></div></div></body></html>

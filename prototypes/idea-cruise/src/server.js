@@ -7,6 +7,8 @@ import { generateCardsForEntry } from './domain/cards.js';
 import { generateMeetingRecord } from './domain/meetingRecord.js';
 import { generateTaskCandidates } from './domain/taskCandidates.js';
 import { applyTaskToSubjector } from './domain/subjectorHandoff.js';
+import { addPublicQuestion, clearPublicQuestions } from './domain/publicQuestions.js';
+import { createRoadmapSnapshot, defaultRoadmapEntries, normalizeRoadmapEntry } from './domain/roadmap.js';
 import { JsonStore } from './storage/jsonStore.js';
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url));
@@ -37,16 +39,20 @@ function json(response, statusCode, payload) {
 
 async function loadState() {
   const state = await store.load();
+  const entries = (state.entries ?? []).length > 0 ? state.entries : defaultRoadmapEntries();
   return {
-    entries: (state.entries ?? []).map((entry) => ({
-      ...entry,
-      title: entry.title ?? String(entry.text ?? '새 topic').slice(0, 28),
-      parentId: entry.parentId ?? null,
-      fixed: Boolean(entry.fixed)
+    entries: entries.map((entry) => ({
+      ...normalizeRoadmapEntry({
+        ...entry,
+        title: entry.title ?? String(entry.text ?? '새 topic').slice(0, 28)
+      }),
+      parentId: entry.parentId ?? null
     })),
     meetingRecord: state.meetingRecord ?? null,
     tasks: state.tasks ?? [],
-    handoffs: state.handoffs ?? []
+    handoffs: state.handoffs ?? [],
+    questions: state.questions ?? [],
+    roadmapSnapshot: state.roadmapSnapshot ?? null
   };
 }
 
@@ -62,7 +68,13 @@ async function handleApi(request, response, url) {
       title: input.title,
       text: input.text,
       mode: input.mode ?? 'live',
-      parentId: input.parentId ?? null
+      parentId: input.parentId ?? null,
+      summary: input.summary,
+      context: input.context,
+      fixedItems: input.fixedItems,
+      openItems: input.openItems,
+      scope: input.scope,
+      position: input.position
     });
     entry.cards = generateCardsForEntry({
       entry,
@@ -86,9 +98,72 @@ async function handleApi(request, response, url) {
     }
     state.entries = state.entries.map((candidate) => (
       candidate.id === input.entryId
-        ? updateEntry({ entry: candidate, title: input.title, text: input.text })
+        ? updateEntry({
+            entry: candidate,
+            title: input.title,
+            text: input.text,
+            summary: input.summary,
+            context: input.context,
+            fixedItems: input.fixedItems,
+            openItems: input.openItems,
+            scope: input.scope,
+            parentId: input.parentId ?? null
+          })
         : candidate
     ));
+    await store.save(state);
+    return json(response, 200, state);
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/update-entry-position') {
+    const input = await readJson(request);
+    const state = await loadState();
+    const entry = state.entries.find((candidate) => candidate.id === input.entryId);
+    if (!entry) {
+      return json(response, 404, { error: 'Topic not found' });
+    }
+    state.entries = state.entries.map((candidate) => (
+      candidate.id === input.entryId
+        ? {
+            ...candidate,
+            position: {
+              x: Number(input.position?.x ?? candidate.position?.x ?? 0),
+              y: Number(input.position?.y ?? candidate.position?.y ?? 0)
+            },
+            updatedAt: new Date().toISOString()
+          }
+        : candidate
+    ));
+    await store.save(state);
+    return json(response, 200, state);
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/save-roadmap') {
+    const state = await loadState();
+    state.roadmapSnapshot = createRoadmapSnapshot({
+      entries: state.entries,
+      tasks: state.tasks,
+      questions: state.questions
+    });
+    await store.save(state);
+    return json(response, 200, state);
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/public-question') {
+    const input = await readJson(request);
+    const state = await loadState();
+    state.questions = addPublicQuestion({
+      questions: state.questions,
+      question: input.question,
+      entries: state.entries
+    });
+    await store.save(state);
+    return json(response, 201, state);
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/clear-public-questions') {
+    const state = await loadState();
+    state.questions = clearPublicQuestions({ questions: state.questions });
     await store.save(state);
     return json(response, 200, state);
   }
