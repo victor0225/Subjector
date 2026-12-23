@@ -90,8 +90,8 @@ function renderRoadmap() {
       <article
         class="topic-node ${entry.fixed ? 'fixed' : 'unfixed'} ${conflict ? 'conflict' : ''} ${entry.id === activeTopicId ? 'active' : ''}"
         style="left:${position.x}px;top:${position.y}px"
-        data-topic="${entry.id}"
-        data-drag-topic="${entry.id}"
+        data-topic="${escapeHtml(entry.id)}"
+        data-drag-topic="${escapeHtml(entry.id)}"
       >
         <small>${entry.parentId ? 'Topic' : 'Project Topic'}</small>
         <strong>${escapeHtml(entry.title ?? '새 topic')}</strong>
@@ -101,8 +101,8 @@ function renderRoadmap() {
           ${conflict ? tag('충돌 후보', 'rose') : ''}
         </span>
         <span class="topic-actions">
-          <button data-toggle-fixed="${entry.id}" type="button">${entry.fixed ? '고정 해제' : '고정'}</button>
-          <button data-open-detail="${entry.id}" type="button">2층</button>
+          <button data-toggle-fixed="${escapeHtml(entry.id)}" type="button">${entry.fixed ? '고정 해제' : '고정'}</button>
+          <button data-open-detail="${escapeHtml(entry.id)}" type="button">2층</button>
         </span>
       </article>
     `;
@@ -225,7 +225,7 @@ function renderCardPopover() {
           <option value="">최상위 topic</option>
           ${state.entries
             .filter((candidate) => candidate.id !== entry.id)
-            .map((candidate) => `<option value="${candidate.id}" ${entry.parentId === candidate.id ? 'selected' : ''}>${escapeHtml(candidate.title)}</option>`)
+            .map((candidate) => `<option value="${escapeHtml(candidate.id)}" ${entry.parentId === candidate.id ? 'selected' : ''}>${escapeHtml(candidate.title)}</option>`)
             .join('')}
         </select>
       </label>
@@ -248,7 +248,7 @@ function renderCardPopover() {
       </label>
       <div class="actions">
         <button class="primary" data-save-topic type="submit" ${canEdit ? '' : 'disabled'}>카드 저장</button>
-        <button data-toggle-fixed="${entry.id}" type="button">${entry.fixed ? '고정 해제' : '고정'}</button>
+        <button data-toggle-fixed="${escapeHtml(entry.id)}" type="button">${entry.fixed ? '고정 해제' : '고정'}</button>
         <button data-analyze-topic type="button">AI 분석</button>
       </div>
     </form>
@@ -314,20 +314,20 @@ function renderTasks() {
       </div>
       <div class="selectors">
         <label>담당자
-          <select data-task-field="assignee" data-task="${task.id}">
+          <select data-task-field="assignee" data-task="${escapeHtml(task.id)}">
             ${['미배정', '조수현', '김조은', '배민성'].map((name) => `<option ${task.assignee === name ? 'selected' : ''}>${name}</option>`).join('')}
           </select>
         </label>
         <label>중요도
-          <select data-task-field="importance" data-task="${task.id}">
+          <select data-task-field="importance" data-task="${escapeHtml(task.id)}">
             ${['상', '중', '하'].map((level) => `<option ${task.importance === level ? 'selected' : ''}>${level}</option>`).join('')}
           </select>
         </label>
       </div>
       <div class="actions">
-        <button class="primary" data-apply-task="${task.id}" type="button">${task.applied ? '반영됨' : 'Subjector in-process'}</button>
-        <button data-reflect-task="${task.id}" type="button">회의 기록으로만</button>
-        <button class="danger" data-remove-task="${task.id}" type="button">제거</button>
+        <button class="primary" data-apply-task="${escapeHtml(task.id)}" type="button">${task.applied ? '반영됨' : 'Subjector in-process'}</button>
+        <button data-reflect-task="${escapeHtml(task.id)}" type="button">회의 기록으로만</button>
+        <button class="danger" data-remove-task="${escapeHtml(task.id)}" type="button">제거</button>
       </div>
     </article>
   `).join('');
@@ -336,7 +336,7 @@ function renderTasks() {
 function criteriaField(task, key, label) {
   return `
     <label>${label}
-      <textarea data-criteria="${key}" data-task="${task.id}">${escapeHtml(task.criteria?.[key] ?? '')}</textarea>
+      <textarea data-criteria="${key}" data-task="${escapeHtml(task.id)}">${escapeHtml(task.criteria?.[key] ?? '')}</textarea>
     </label>
   `;
 }
@@ -345,7 +345,7 @@ function openTopicDialog() {
   parentTopicEl.innerHTML = `
     <option value="">최상위 topic</option>
     ${state.entries.map((entry) => `
-      <option value="${entry.id}" ${activeTopicId === entry.id ? 'selected' : ''}>${escapeHtml(entry.title)}</option>
+      <option value="${escapeHtml(entry.id)}" ${activeTopicId === entry.id ? 'selected' : ''}>${escapeHtml(entry.title)}</option>
     `).join('')}
   `;
   document.querySelector('#topicTitle').value = '';

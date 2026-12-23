@@ -9,6 +9,8 @@ import { generateTaskCandidates } from './domain/taskCandidates.js';
 import { applyTaskToSubjector } from './domain/subjectorHandoff.js';
 import { addPublicQuestion, clearPublicQuestions } from './domain/publicQuestions.js';
 import { createRoadmapSnapshot, defaultRoadmapEntries, normalizeRoadmapEntry } from './domain/roadmap.js';
+import { checkRequest } from './domain/requestGuard.js';
+import { applyTaskPatch } from './domain/taskPatch.js';
 import { JsonStore } from './storage/jsonStore.js';
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url));
@@ -275,7 +277,7 @@ async function handleApi(request, response, url) {
     if (!task) {
       return json(response, 404, { error: 'Task not found' });
     }
-    const updatedTask = { ...task, ...input.patch, applied: true };
+    const updatedTask = { ...applyTaskPatch({ task, patch: input.patch }), applied: true };
     state.tasks = state.tasks.map((candidate) => candidate.id === task.id ? updatedTask : candidate);
     state.handoffs.push(applyTaskToSubjector({ task: updatedTask }));
     await store.save(state);
@@ -318,6 +320,11 @@ async function serveStatic(response, pathname) {
 
 const server = createServer(async (request, response) => {
   try {
+    const rejected = checkRequest(request);
+    if (rejected) {
+      json(response, rejected.status, { error: rejected.error });
+      return;
+    }
     const url = new URL(request.url, `http://${request.headers.host}`);
     if (url.pathname.startsWith('/api/')) {
       await handleApi(request, response, url);
@@ -333,6 +340,6 @@ const server = createServer(async (request, response) => {
   }
 });
 
-server.listen(port, () => {
+server.listen(port, '127.0.0.1', () => {
   console.log(`IDEA CRUISE running at http://localhost:${port}`);
 });
